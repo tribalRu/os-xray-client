@@ -71,6 +71,9 @@
 {%-   do tcp_masks.append('{"type": "fragment", "settings": { ' ~ (s | join(', ')) ~ ' } }') -%}
 {%- elif tcp == 'sudoku' -%}
 {%-   do tcp_masks.append('{"type": "sudoku", "settings": { ' ~ (fm_sudoku(node.fm_tcp_sudoku_password, node.fm_tcp_sudoku_ascii, node.fm_tcp_sudoku_padding_min, node.fm_tcp_sudoku_padding_max, node.fm_tcp_sudoku_tables) | trim) ~ ' } }') -%}
+{%- elif tcp == 'proxy-protocol' -%}
+{%-   set v = node.fm_tcp_extra_json | default('') | string | trim -%}
+{%-   do tcp_masks.append('{"type": "proxy-protocol", "settings": { ' ~ ((header_object(v) | trim) if v else '') ~ ' } }') -%}
 {%- elif tcp in ['header-custom', 'xmc'] -%}
 {%-   set v = node.fm_tcp_extra_json | default('') | string | trim -%}
 {%-   if v != '' -%}
@@ -129,7 +132,7 @@
 {%-   set v = node.fm_udp_realm_ip_mode | default('') | string | trim -%}
 {%-   if v != '' -%}{%- do s.append('"ipMode": ' ~ (v | tojson)) -%}{%- endif -%}
 {%-   do udp_masks.append('{"type": "realm", "settings": { ' ~ (s | join(', ')) ~ ' } }') -%}
-{%- elif udp in ['noise', 'xdns', 'header-custom'] -%}
+{%- elif udp in ['noise', 'xdns', 'header-custom', 'turn'] -%}
 {%-   set v = node.fm_udp_extra_json | default('') | string | trim -%}
 {%-   if v != '' -%}
 {%-     do udp_masks.append('{"type": ' ~ (udp | tojson) ~ ', "settings": { ' ~ (header_object(v) | trim) ~ ' } }') -%}
@@ -194,54 +197,44 @@
         "mtu": {{ (node.wg_mtu or '1420') | int }},
         "reserved": {{ int_array(node.wg_reserved, '0, 0, 0') }},
         "remoteDNS": {{ json_array(node.wg_remote_dns, '"1.1.1.1", "1.0.0.1"') }}
+{#- Flat "settings" only: Xray-core 26.12.22 removed "vnext" / "servers";
+    older cores accept the flat form too. #}
 {%   elif proto in ['vless', 'vmess'] %}
       "settings": {
-        "vnext": [
-          {
-            "address": {{ (node.address or '') | tojson }},
-            "port": {{ node.port | int }},
-            "users": [
-              {
-                "id": {{ (node.user_uuid or '') | tojson }},
+        "address": {{ (node.address or '') | tojson }},
+        "port": {{ node.port | int }},
+        "id": {{ (node.user_uuid or '') | tojson }}
 {%     if proto == 'vless' %}
-                "encryption": {{ (node.encryption or 'none') | tojson }}
+        ,"encryption": {{ (node.encryption or 'none') | tojson }}
 {%       if node.email %}
-                ,"email": {{ node.email | tojson }}
+        ,"email": {{ node.email | tojson }}
 {%       endif %}
-                ,"flow": {{ ('' if node.flow == 'none' else (node.flow or '')) | tojson }}
+        ,"flow": {{ ('' if node.flow == 'none' else (node.flow or '')) | tojson }}
 {%       if node.extra %}
-                ,"extra": { {{ header_object(node.extra) }} }
+        ,"extra": { {{ header_object(node.extra) }} }
 {%       endif %}
 {%     else %}
-                "alterId": 0,
-                "security": {{ (node.vmess_security or 'auto') | tojson }}
+        ,"security": {{ (node.vmess_security or 'auto') | tojson }}
 {%       if node.vmess_experiments %}
-                ,"experiments": {{ node.vmess_experiments | tojson }}
+        ,"experiments": {{ node.vmess_experiments | tojson }}
 {%       endif %}
 {%     endif %}
-              }
-            ]
-          }
-        ]
+{#- 26.12.22+ reads Mux only from here; the outbound "mux" below is for older cores #}
+{%     set _n = ((node.mux_concurrency | default('') | string | trim) or '0') | int %}
+{%     if node.mux_enabled == '1' and _n >= 0 %}
+        ,"multiplex": { "maxInnerConns": {{ _n or 8 }} }
+{%     endif %}
 {%   elif proto == 'trojan' %}
       "settings": {
-        "servers": [
-          {
-            "address": {{ (node.address or '') | tojson }},
-            "port": {{ node.port | int }},
-            "password": {{ (node.user_uuid or '') | tojson }}
-          }
-        ]
+        "address": {{ (node.address or '') | tojson }},
+        "port": {{ node.port | int }},
+        "password": {{ (node.user_uuid or '') | tojson }}
 {%   elif proto == 'shadowsocks' %}
       "settings": {
-        "servers": [
-          {
-            "address": {{ (node.address or '') | tojson }},
-            "port": {{ node.port | int }},
-            "method": {{ ((node.ss_method or '') | replace('x2022-', '2022-')) | tojson }},
-            "password": {{ (node.user_uuid or '') | tojson }}
-          }
-        ]
+        "address": {{ (node.address or '') | tojson }},
+        "port": {{ node.port | int }},
+        "method": {{ ((node.ss_method or '') | replace('x2022-', '2022-')) | tojson }},
+        "password": {{ (node.user_uuid or '') | tojson }}
 {%   elif proto in ['socks', 'http'] %}
       "settings": {
         "address": {{ (node.address or '') | tojson }},
@@ -280,6 +273,7 @@
 {%     endif %}
 {%     set _fr = (node.freedom_final_rules or '') | trim %}
 {%     if _fr != '' %}
+        ,"firewall": {{ _fr }}
         ,"finalRules": {{ _fr }}
 {%     endif %}
 {%   elif proto == 'blackhole' %}

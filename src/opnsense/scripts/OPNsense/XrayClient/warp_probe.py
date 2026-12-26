@@ -576,7 +576,9 @@ def build_finalmask(fm, kind):
         if _items(get(p + 'sudoku_tables')):
             s['customTables'] = _items(get(p + 'sudoku_tables'))
         masks.append({'type': 'sudoku', 'settings': s})
-    elif t in ('header-custom', 'xmc', 'noise', 'xdns'):
+    elif t == 'proxy-protocol' and not get(p + 'extra_json'):
+        masks.append({'type': t, 'settings': {}})
+    elif t in ('header-custom', 'xmc', 'noise', 'xdns', 'turn', 'proxy-protocol'):
         extra = _json_settings(get(p + 'extra_json')) if get(p + 'extra_json') else None
         if extra is not None:
             masks.append({'type': t, 'settings': extra})
