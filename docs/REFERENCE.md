@@ -144,3 +144,10 @@ Files are LF-only (see `.gitattributes`). On Windows, keep `git config core.file
 GPL-3.0
 
 
+
+## Xray-core 26.12.22
+
+- Outbounds are generated with flat `settings`; hand-written Expert Config using `vnext` / `servers` must be migrated.
+- Mux is read from `settings.multiplex` (VLESS and VMess only); Trojan and Shadowsocks no longer multiplex.
+- New FinalMask types: PROXY protocol (TCP) and TURN (UDP).
+- XDRIVE and XMC changed their wire format: update client and server together.

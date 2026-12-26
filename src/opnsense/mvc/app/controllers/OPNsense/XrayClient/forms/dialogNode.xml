@@ -575,7 +575,7 @@
         <type>textbox</type>
         <height>6</height>
         <style>net_xhttp</style>
-        <help>XHTTP transport extra (xhttpSettings.extra): headers, xPaddingBytes, scMaxEachPostBytes, scMinPostsIntervalMs, xmux, etc. On import, the 'extra' param of a vless:// link with type=xhttp/splithttp is placed here.</help>
+        <help>XHTTP transport extra (xhttpSettings.extra): headers, xPaddingBytes, h2Params, scMaxEachPostBytes, scMinPostsIntervalMs, xmux, etc. On import, the 'extra' param of a vless:// link with type=xhttp/splithttp is placed here.</help>
     </field>
     <field>
         <id>node.ws_heartbeat_period</id>
@@ -794,7 +794,7 @@
         <label>Enable Mux.Cool</label>
         <type>checkbox</type>
         <style>mux_supported</style>
-        <help>Multiplex several connections over one (Mux.Cool); the concurrency below sets how many. Usually off, and not compatible with the xtls-rprx-vision flow.</help>
+        <help>Multiplex several connections over one (Mux.Cool); the concurrency below sets how many. Xray-core 26.12.22+ supports it for VLESS and VMess only. Usually off, and not compatible with the xtls-rprx-vision flow.</help>
     </field>
     <field>
         <id>node.mux_concurrency</id>
@@ -894,7 +894,7 @@
         <type>textbox</type>
         <style>fm_tcp_json</style>
         <height>5</height>
-        <help>Settings object for Header Custom or XMC, copied verbatim into finalmask.tcp[0].settings. Header Custom uses clients/servers/errors arrays of packet sequences; XMC uses hostname, password and profiles. These structures are nested, so they are entered as JSON rather than rows.</help>
+        <help>Settings object for Header Custom or XMC, copied verbatim into finalmask.tcp[0].settings. PROXY protocol takes {"version": 1} or {"version": 2} (default 2). XMC also accepts paddings and yggdrasil. Header Custom uses clients/servers/errors arrays of packet sequences; XMC uses hostname, password and profiles. These structures are nested, so they are entered as JSON rather than rows.</help>
     </field>
     <field>
         <type>header</type>
@@ -1055,7 +1055,7 @@
         <type>textbox</type>
         <style>fm_udp_json</style>
         <height>5</height>
-        <help>Settings object for Noise, XDNS or Header Custom, copied verbatim into finalmask.udp[0].settings. Noise uses reset and a noise array; XDNS uses domains and resolvers; Header Custom uses client and server arrays. These structures are nested, so they are entered as JSON rather than rows.</help>
+        <help>Settings object for Noise, XDNS or Header Custom, copied verbatim into finalmask.udp[0].settings. TURN takes {"servers": [{"server": "...", "username": "...", "password": "..."}]}. XDNS domains also accept alphabet. Noise uses reset and a noise array; XDNS uses domains and resolvers; Header Custom uses client and server arrays. These structures are nested, so they are entered as JSON rather than rows.</help>
     </field>
     <field>
         <type>header</type>

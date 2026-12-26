@@ -861,8 +861,18 @@ class TestConfigTemplate(unittest.TestCase):
         # XDRIVE must be paired with mux; the VLESS user keeps the encryption.
         self.assertEqual(cfg['outbounds'][0]['mux'],
                          {'enabled': True, 'concurrency': 128})
-        self.assertEqual(cfg['outbounds'][0]['settings']['vnext'][0]['users'][0]['encryption'],
+        self.assertEqual(cfg['outbounds'][0]['settings']['multiplex'],
+                         {'maxInnerConns': 128})
+        self.assertEqual(cfg['outbounds'][0]['settings']['encryption'],
                          'mlkem768x25519plus.native.0rtt.clientkey')
+
+    def test_outbounds_use_flat_settings(self):
+        for proto in ('vless', 'vmess', 'trojan', 'shadowsocks'):
+            cfg = render_config(nodes=[dict(XDRIVE_NODE, protocol=proto, network='raw')])
+            settings = cfg['outbounds'][0]['settings']
+            self.assertEqual(settings['address'], XDRIVE_NODE['address'])
+            self.assertNotIn('vnext', settings)
+            self.assertNotIn('servers', settings)
 
     def test_xdrive_h3_alpn_is_exact(self):
         cfg = render_config(nodes=[dict(XDRIVE_NODE, alpn=['h3'])])

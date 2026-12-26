@@ -1695,7 +1695,7 @@
                 '.fm_tcp': fmTcpBased && !fmRaw,
                 '.fm_tcp_fragment': fmTcpBased && !fmRaw && fmTcp === 'fragment',
                 '.fm_tcp_sudoku': fmTcpBased && !fmRaw && fmTcp === 'sudoku',
-                '.fm_tcp_json': fmTcpBased && !fmRaw && (fmTcp === 'header-custom' || fmTcp === 'xmc'),
+                '.fm_tcp_json': fmTcpBased && !fmRaw && (fmTcp === 'header-custom' || fmTcp === 'xmc' || fmTcp === 'proxy-protocol'),
                 // Hysteria2 (and XUDP/WireGuard) obfuscate over QUIC/UDP
                 // and honor FinalMask like any UDP transport.
                 '.fm_udp': fmQuicBased && !fmRaw,
@@ -1706,7 +1706,7 @@
                 '.fm_udp_mkcp_legacy': fmQuicBased && !fmRaw && fmUdp === 'mkcp-legacy',
                 '.fm_udp_xicmp': fmQuicBased && !fmRaw && fmUdp === 'xicmp',
                 '.fm_udp_realm': fmQuicBased && !fmRaw && fmUdp === 'realm',
-                '.fm_udp_json': fmQuicBased && !fmRaw && ['noise', 'xdns', 'header-custom'].indexOf(fmUdp) !== -1,
+                '.fm_udp_json': fmQuicBased && !fmRaw && ['noise', 'xdns', 'header-custom', 'turn'].indexOf(fmUdp) !== -1,
                 '.fm_quic': fmQuicBased && !fmRaw,
                 '.fm_quic_bbr': fmQuicBased && !fmRaw && fmQuic === 'bbr',
                 '.fm_quic_brutal': fmQuicBased && !fmRaw && (fmQuic === 'brutal' || fmQuic === 'force-brutal'),

@@ -1,7 +1,7 @@
 <model>
     <mount>//OPNsense/XrayClient</mount>
     <description>Xray Client Plugin Configuration Model</description>
-    <version>2.36.0</version>
+    <version>2.37.0</version>
     <items>
         <general>
             <enabled type="BooleanField">
@@ -883,6 +883,7 @@
                         <sudoku>Sudoku</sudoku>
                         <header-custom>Header Custom (JSON settings)</header-custom>
                         <xmc>XMC (JSON settings)</xmc>
+                        <proxy-protocol>PROXY protocol (Xray 26.12.22+)</proxy-protocol>
                     </OptionValues>
                 </fm_tcp_type>
                 <fm_tcp_fragment_packets type="OptionField">
@@ -958,6 +959,7 @@
                         <realm>Realm</realm>
                         <noise>Noise (JSON settings)</noise>
                         <xdns>XDNS (JSON settings)</xdns>
+                        <turn>TURN relay (JSON settings, Xray 26.12.22+)</turn>
                         <header-custom>Header Custom (JSON settings)</header-custom>
                     </OptionValues>
                 </fm_udp_type>
